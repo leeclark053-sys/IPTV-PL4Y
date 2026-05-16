@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#08111f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IPTV Play" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>IPTV Play</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon-192.png" alt="IPTV Play icon" />
+        <div><strong>IPTV Play</strong><span>Your TV. Your way.</span></div>
+      </div>
+      <button id="installBtn" class="ghost hidden">Install</button>
+    </header>
+
+    <main>
+      <section class="hero card">
+        <div>
+          <p class="eyebrow">Modern IPTV player</p>
+          <h1>Stream, pause, record and never miss a moment.</h1>
+          <p class="muted">Use only streams and providers you are authorised to access. DRM services open in their official apps.</p>
+        </div>
+        <button class="primary" data-tab="live">Open Live TV</button>
+      </section>
+
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="active" data-tab="home">Home</button>
+        <button data-tab="live">Live TV</button>
+        <button data-tab="guide">Guide</button>
+        <button data-tab="recordings">Recordings</button>
+        <button data-tab="watchlist">Watchlist</button>
+        <button data-tab="health">ECG</button>
+        <button data-tab="settings">Settings</button>
+      </nav>
+
+      <section id="home" class="tab active">
+        <div class="grid two">
+          <div class="card">
+            <h2>Continue Watching</h2>
+            <div id="continueWatching" class="empty">Nothing watched yet.</div>
+          </div>
+          <div class="card">
+            <h2>Streaming Apps</h2>
+            <div class="streaming-grid">
+              <button onclick="openExternal('https://tv.apple.com')">Apple TV+</button>
+              <button onclick="openExternal('https://www.primevideo.com')">Prime Video</button>
+              <button onclick="openExternal('https://www.netflix.com')">Netflix</button>
+              <button onclick="openExternal('https://www.disneyplus.com')">Disney+</button>
+            </div>
+            <p class="hint">These open official apps/websites because Netflix, Apple TV+ and Prime Video cannot be embedded inside third-party apps.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Tonight & Favourites</h2>
+          <div id="homeRows" class="row-cards"></div>
+        </div>
+      </section>
+
+      <section id="live" class="tab">
+        <div class="grid two player-layout">
+          <div class="card player-card">
+            <video id="video" playsinline controls crossorigin="anonymous"></video>
+            <div class="player-controls">
+              <button id="playBtn">Play/Pause</button>
+              <button id="rwBtn">↺ 15s</button>
+              <button id="ffBtn">15s ↻</button>
+              <button id="goLiveBtn">Go Live</button>
+              <button id="pipBtn">PiP</button>
+              <button id="recordBtn">● Record</button>
+            </div>
+            <div class="player-controls">
+              <select id="aspectSelect">
+                <option value="contain">Native</option>
+                <option value="16/9">16:9</option>
+                <option value="4/3">4:3</option>
+                <option value="cover">Fill / Zoom</option>
+              </select>
+              <select id="bufferSelect">
+                <option value="0">No Adverts: Off</option>
+                <option value="300">Buffer 5 mins</option>
+                <option value="600">Buffer 10 mins</option>
+                <option value="900">Buffer 15 mins</option>
+              </select>
+              <button id="bufferBtn">Start No Adverts</button>
+            </div>
+            <div id="bufferPanel" class="buffer hidden">
+              <h3>Buffering before playback</h3>
+              <p id="bufferText">Preparing stream…</p>
+              <progress id="bufferProgress" value="0" max="100"></progress>
+              <button id="startNowBtn">Start watching now</button>
+            </div>
+            <p id="playerStatus" class="hint">Load a channel to begin.</p>
+          </div>
+          <div class="card">
+            <h2>Provider Login</h2>
+            <label>Server / M3U / Xtream URL<input id="serverUrl" placeholder="https://example.com/get.php or stream URL" /></label>
+            <label>Username<input id="username" autocomplete="username" /></label>
+            <label>Password<input id="password" type="password" autocomplete="current-password" /></label>
+            <div class="split">
+              <button id="saveProvider" class="primary">Save</button>
+              <button id="loadChannels">Load Channels</button>
+            </div>
+            <label>Search channels<input id="channelSearch" placeholder="BBC, Sky, Movies…" /></label>
+            <div id="channels" class="channel-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide" class="tab">
+        <div class="card">
+          <div class="between"><h2>Long Range TV Guide</h2><button id="sampleGuide">Load sample guide</button></div>
+          <p class="hint">Real future listings need an XMLTV/EPG source from your legal provider. This app supports long-range listings when supplied.</p>
+          <label>EPG XMLTV URL<input id="epgUrl" placeholder="https://provider.com/guide.xml" /></label>
+          <button id="saveEpg">Save EPG Source</button>
+          <div id="guideList" class="guide-list"></div>
+        </div>
+      </section>
+
+      <section id="recordings" class="tab">
+        <div class="card">
+          <h2>Recordings Centre</h2>
+          <p class="hint">Browser recording is experimental on iPhone and depends on stream support. Native iOS apps are more reliable for DVR features.</p>
+          <div class="split"><button id="scheduleRecording">Schedule Recording</button><button id="exportSettings">Export backup</button></div>
+          <div id="recordingList" class="row-cards"></div>
+        </div>
+      </section>
+
+      <section id="watchlist" class="tab">
+        <div class="grid two">
+          <div class="card">
+            <h2>Favourite TV Shows</h2>
+            <label>Add show<input id="showInput" placeholder="Programme name" /></label><button id="addShow">Add Show</button>
+            <div id="shows" class="pill-list"></div>
+          </div>
+          <div class="card">
+            <h2>Favourite Movies</h2>
+            <label>Add movie<input id="movieInput" placeholder="Movie name" /></label><button id="addMovie">Add Movie</button>
+            <div id="movies" class="pill-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="health" class="tab">
+        <div class="card">
+          <h2>ECG & Health Notes</h2>
+          <p class="hint">Personal storage only. This app does not diagnose or interpret ECGs.</p>
+          <label>ECG PDF / image<input id="ecgFile" type="file" accept="application/pdf,image/*" /></label>
+          <label>Note<textarea id="ecgNote" placeholder="Add pulse, symptoms, context…"></textarea></label>
+          <button id="saveEcg">Save ECG Note</button>
+          <div id="ecgList" class="guide-list"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="tab">
+        <div class="grid two">
+          <div class="card"><h2>Playback</h2>
+            <label><input type="checkbox" id="keepAwake" /> Keep screen awake while playing</label>
+            <label><input type="checkbox" id="autoPip" /> Auto Picture-in-Picture where supported</label>
+            <label>Default aspect ratio<select id="defaultAspect"><option>Native</option><option>16:9</option><option>4:3</option><option>Fill</option></select></label>
+          </div>
+          <div class="card"><h2>Notifications</h2>
+            <button id="enableNotifications">Enable reminders</button>
+            <label>Reminder minutes before<select id="reminderMins"><option>5</option><option>10</option><option>15</option><option>30</option></select></label>
+          </div>
+          <div class="card"><h2>Security</h2>
+            <label><input type="checkbox" id="pinLock" /> Parental PIN / app lock placeholder</label>
+            <label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" /></label>
+          </div>
+          <div class="card"><h2>Appearance</h2>
+            <label>Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight Blue</option></select></label>
+            <button id="clearData" class="danger">Clear local app data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
